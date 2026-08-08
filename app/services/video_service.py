@@ -1,4 +1,5 @@
 from datetime import datetime
+import subprocess
 
 import json
 import yt_dlp
@@ -78,3 +79,44 @@ class VideoService:
             result = ydl.extract_info(url, download=True)
 
         return output_template.replace("%(title)s", result.get("title"))
+
+
+    def stream_video( self, url: str, video_format_id: str, audio_format_id: str
+    ):
+        """
+        Stream explicitly selected video + audio formats.
+
+        Example:
+            video_format_id = "137"
+            audio_format_id = "140"
+        """
+
+        format_selector = (
+            f"{video_format_id}+{audio_format_id}"
+        )
+
+        process = subprocess.Popen(
+            [
+                "yt-dlp",
+                "-f", format_selector,
+                "-o", "-",
+                "--merge-output-format", "mp4",
+                "--quiet",
+                "--no-warnings",
+                url
+            ],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL,
+            bufsize=0
+        )
+
+        try:
+            while True:
+                chunk = os.read( process.stdout.fileno(), 64 * 1024)
+                if not chunk:
+                    break
+                yield chunk
+        finally:
+            if process.poll() is None:
+                process.kill()
+            process.wait()

@@ -28,18 +28,16 @@ def root():
 
 @app.get("/health")
 def health_check():
-    return {
-        "status": "healthy"
-    }
+    return {"status": "healthy"}
 
 @app.on_event("startup")
 def startup_event():
-    print("🚀 Application started")
+    print("Application started!")
 
 
 @app.on_event("shutdown")
 def shutdown_event():
-    print("🛑 Application stopped")
+    print("Application stopped!")
 
 if __name__ == "__main__":
     uvicorn.run("main:app", reload=True)
